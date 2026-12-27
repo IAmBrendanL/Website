@@ -112,3 +112,27 @@ export async function getMarkdownPostData(slug: string): Promise<PostData> {
     contentHtml,
   }
 }
+
+export type PostLink = {
+  slug: string
+  title: string
+}
+
+// Adjacent posts by date for post navigation.
+// next = newer post, prev = older post.
+export function getAdjacentPosts(slug: string): {
+  prev: PostLink | null
+  next: PostLink | null
+} {
+  const metas = getAllPostMetas() // newest first
+  const index = metas.findIndex((p) => p.slug === slug)
+  if (index === -1) return { prev: null, next: null }
+
+  const newer = index > 0 ? metas[index - 1] : null
+  const older = index < metas.length - 1 ? metas[index + 1] : null
+
+  return {
+    next: newer ? { slug: newer.slug, title: newer.title } : null,
+    prev: older ? { slug: older.slug, title: older.title } : null,
+  }
+}

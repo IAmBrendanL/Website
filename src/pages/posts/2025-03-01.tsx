@@ -1,8 +1,16 @@
 import Head from "next/head"
 import styles from "@/styles/Home.module.css"
 import NavBar from "@/components/NavBar"
+import PostNav from "@/components/PostNav"
+import { GetStaticProps } from "next"
+import { getAdjacentPosts, PostLink } from "@/utils/posts"
 
-export default function Post3() {
+type Props = {
+  prev: PostLink | null
+  next: PostLink | null
+}
+
+export default function Post3({ prev, next }: Props) {
   return (
     <>
       <Head>
@@ -55,8 +63,13 @@ export default function Post3() {
               skills for software engineers going forward.
             </p>
           </article>
+          <PostNav prev={prev} next={next} />
         </div>
       </main>
     </>
   )
+}
+
+export const getStaticProps: GetStaticProps<Props> = () => {
+  return { props: getAdjacentPosts("2025-03-01") }
 }

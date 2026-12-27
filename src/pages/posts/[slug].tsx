@@ -2,13 +2,22 @@ import Head from "next/head"
 import styles from "@/styles/Home.module.css"
 import NavBar from "@/components/NavBar"
 import { GetStaticPaths, GetStaticProps } from "next"
-import { getMarkdownSlugs, getMarkdownPostData, PostData } from "@/utils/posts"
+import PostNav from "@/components/PostNav"
+import {
+  getMarkdownSlugs,
+  getMarkdownPostData,
+  getAdjacentPosts,
+  PostData,
+  PostLink,
+} from "@/utils/posts"
 
 type Props = {
   post: PostData
+  prev: PostLink | null
+  next: PostLink | null
 }
 
-export default function MarkdownPost({ post }: Props) {
+export default function MarkdownPost({ post, prev, next }: Props) {
   return (
     <>
       <Head>
@@ -28,6 +37,7 @@ export default function MarkdownPost({ post }: Props) {
             </time>
             <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
           </article>
+          <PostNav prev={prev} next={next} />
         </div>
       </main>
     </>
@@ -45,5 +55,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = params?.slug as string
   const post = await getMarkdownPostData(slug)
-  return { props: { post } }
+  const { prev, next } = getAdjacentPosts(slug)
+  return { props: { post, prev, next } }
 }
